@@ -94,7 +94,12 @@ def search_documents(documents: list[dict[str, str]], query: str, top_k: int = 3
         raise TypeError("query 必须为 str")
 
     # 2) casefold 后按空白分词，分词后为空 → ValueError
+
+    # print(f"query: {query}")
+
     keywords = query.casefold().split()
+
+    # print(f"111 keywords: {keywords}")
     if not keywords:
         raise ValueError("query 不能为空")
 
@@ -106,6 +111,7 @@ def search_documents(documents: list[dict[str, str]], query: str, top_k: int = 3
 
     # 4) 关键词去重（保持顺序；重复词不重复计分）
     keywords = list(dict.fromkeys(keywords))
+    # print(f"222 keywords: {keywords} ")
 
     # 5) 计分：只在 title/text 中做大小写无关的子串匹配，两字段用换行分隔
     scored = []
@@ -115,6 +121,7 @@ def search_documents(documents: list[dict[str, str]], query: str, top_k: int = 3
         if score > 0:
             scored.append({**doc, "score": score})
 
+    # print(f"223 score: {scored}")
     # 6) 分数降序（稳定排序，同分保留输入顺序）
     scored.sort(key=lambda item: item["score"], reverse=True)
 

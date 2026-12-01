@@ -225,6 +225,7 @@ def main():
     if args.measure:
         try:
             results = measure_fixed_queries(before)
+            print(f"results: {results}")
             require(snapshot() == before, "测量期间入口、资料或检查器发生变化，请重跑")
             show_measurements(before, results)
         except Exception as error:
