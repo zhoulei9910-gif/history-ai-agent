@@ -129,6 +129,24 @@ def search_documents(documents: list[dict[str, str]], query: str, top_k: int = 3
     return scored[:top_k]
 
 
+def chunk_documents(documents: list[dict[str, str]], chunk_size: int = 120,
+                    overlap: int = 20) -> list[dict]:
+    """S5-04学员任务：将已验证资料的text按Python字符位置切成可追溯片段。
+
+    - chunk_size/overlap必须为int且排除bool，否则TypeError。
+    - chunk_size>0，0<=overlap<chunk_size，否则ValueError；空资料也先校验。
+    - 只切text，窗口chunk_size，下一起点为上一start+chunk_size-overlap。
+    - 每条原文独立从start=0开始；end=min(start+chunk_size,len(text))。
+      end到达原文末尾立即停止，不额外生成只重复上一片段尾部的窗口。
+    - 每项恰含id/document_id/title/text/source_url/start/end七字段；
+      id为原id+'::chunk:'+从0开始的片段序号，document_id为原id。
+    - title和source_url原样保留，text=原text[start:end]；不strip或改写。
+    - 按原资料顺序、片段起点升序；返回新dict，不改输入，不跨文档拼接。
+    - 空资料返回[]；不打印、不读写文件、不请求模型。字符数不是token数。
+    """
+    raise NotImplementedError("S5-04：请实现chunk_documents")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -136,15 +154,25 @@ def main() -> int:
         default=Path(__file__).with_name("knowledge_sources.json"),
         help="本地UTF-8资料JSON；默认读取本入口旁的knowledge_sources.json",
     )
-    parser.add_argument("--query", help="空格分隔的关键词；省略时仅加载资料")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--query", help="空格分隔的关键词；省略时仅加载资料")
+    mode.add_argument("--show-chunks", action="store_true", help="预览可追溯片段；本课不同时检索")
     parser.add_argument("--top-k", type=int, default=3, help="检索最多返回条数，默认3")
+    parser.add_argument("--chunk-size", type=int, default=120, help="切分模式每片最多Python字符数，默认120")
+    parser.add_argument("--overlap", type=int, default=20, help="切分模式相邻片段重叠字符数，默认20")
     args = parser.parse_args()
     try:
         documents = load_documents(args.path)
     except (OSError, ValueError, NotImplementedError) as error:
         print(f"资料加载失败：{error}", file=sys.stderr)
         return 1
-    if args.query is not None:
+    if args.show_chunks:
+        try:
+            documents = chunk_documents(documents, args.chunk_size, args.overlap)
+        except (TypeError, ValueError, NotImplementedError) as error:
+            print(f"资料切分失败：{error}", file=sys.stderr)
+            return 1
+    elif args.query is not None:
         try:
             documents = search_documents(documents, args.query, args.top_k)
         except (TypeError, ValueError, NotImplementedError) as error:
