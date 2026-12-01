@@ -145,18 +145,21 @@ STAGE3_REVIEW.md保留四场景、真实验证状态和导师示范说明；阶�
 
 学员提交42条中文概述，资料SHA256为8978e73c1bca35511c95fb2342f97a96901e3e08491832b32494f2d471904a6d。2026-11-05导师逐条读取所列42个UNESCO页面的开头简介，对照主题、时代、数量和用途，未发现阻碍本课的来源支持问题；具体URL随knowledge_sources.json保存。这个结论只表示当前概述受所列页面支持，未做独立多来源史实核验，不声称作者身份或全面掌握。学员指出链接可能非法／不准确；导师补充即使URL格式正确且页面存在，也需核对页面是否支持文字。此处为单次解释待后续迁移，不标反复出错。
 
-## 当前 S5-02：关键词检索基线
+## S5-02：关键词检索程序已验收
 
-只实现stage5_retrieval.py的search_documents；加载器和42条资料保留。查询按空白分词、casefold并去重，只查title/text，每命中一个不同词得1分；按分数降序、同分保留原顺序，返回带来源的前top_k项，无命中[]。完整契约见LEARNING_PLAN.md及函数说明。
+2026-12-01：本次提交的search_documents通过test/check_s5_02.py **12/12、退出0**，入口指纹bb75902f，含S5-01及此前回归。实际资料查询“大运河”“水利 交通”“青岚朝”均退出0，空白查询退出1。这里只确认程序行为，关键词得分不表示可信度；重复词计分原因仍待学员解释。
+
+## 当前 S5-03：评估检索效果（待完成）
+
+一个30～60分钟任务：只填写STAGE5_RETRIEVAL_REVIEW.md的四行实际ID、TP／FP／FN及两段结论。固定意图与相关ID由导师给定，先运行--measure获取当前检索结果，自己比较集合；不改算法或资料。完整约定见LEARNING_PLAN.md。
 
 ```bash
 cd /Users/leon/workspace/PythonProject/history-ai-agent
-.venv/bin/python -B stage5_retrieval.py --query "水利 交通" --top-k 3
-.venv/bin/python -B stage5_retrieval.py --query "青岚朝"
-.venv/bin/python -B test/check_s5_02.py
+.venv/bin/python -B test/check_s5_03.py --measure
+.venv/bin/python -B test/check_s5_03.py
 ```
 
-实际占位 **2/12、退出码1**，旧S5-01整链通过，目标12/12及CLI正常0。不提供query时仍是原加载模式；本课不接模型，不产生模型费用。中文词需用空格分开，匹配得分不等于准确率；无命中不证明现实不存在。
+实际新模板基线 **2/5、退出1**（旧回归与测量通过，其余待填写），目标 **5/5、退出0**。检查只核对数值和格式，结论需导师人工审阅。全部本地检索，不调用模型；允许如实记录误检／漏检，空结果不证明现实不存在。
 
 ## 每课验收后的 GitHub 同步
 
@@ -175,3 +178,7 @@ cd /Users/leon/workspace/PythonProject/history-ai-agent
 - `data/`：本地会话数据，不提交；`.env`、虚拟环境和 IDE 缓存也不提交。
 
 新环境先执行 `uv sync`，复制 `.env.example` 为 `.env` 后自行配置 Key；检查脚本不需要真实 Key。
+
+## Obsidian：Agent 学习实验室
+
+已在`/Users/leon/Documents/Agent 学习实验室`建立本地知识库：[首页](</Users/leon/Documents/Agent 学习实验室/00 首页.md>)。首批30份实验记录、8张失败复盘卡、10条工程经验、60道面试参考问答，以及模板和原始记录快照。每课验收后按AGENTS.md约定同步笔记；课程事实仍以工程进度／评估记录为准，知识库不自动公开上传。本次仅整理知识，未运行模型或重新验收S5-02草稿。

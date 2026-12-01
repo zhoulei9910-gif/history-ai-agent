@@ -89,7 +89,37 @@ def search_documents(documents: list[dict[str, str]], query: str, top_k: int = 3
     - 按score降序，分数相同保留输入先后顺序，最多返回top_k项。
     - 空资料集或无命中返回[]；不打印、不读写文件、不请求模型或补假答案。
     """
-    raise NotImplementedError("S5-02：请实现search_documents")
+    # 1) query 必须是 str
+    if not isinstance(query, str):
+        raise TypeError("query 必须为 str")
+
+    # 2) casefold 后按空白分词，分词后为空 → ValueError
+    keywords = query.casefold().split()
+    if not keywords:
+        raise ValueError("query 不能为空")
+
+    # 3) top_k 必须是 int（bool 不算），且为正整数
+    if isinstance(top_k, bool) or not isinstance(top_k, int):
+        raise TypeError("top_k 必须为整数")
+    if top_k < 1:
+        raise ValueError("top_k 必须为正整数")
+
+    # 4) 关键词去重（保持顺序；重复词不重复计分）
+    keywords = list(dict.fromkeys(keywords))
+
+    # 5) 计分：只在 title/text 中做大小写无关的子串匹配，两字段用换行分隔
+    scored = []
+    for doc in documents:
+        haystack = doc["title"].casefold() + "\n" + doc["text"].casefold()
+        score = sum(1 for word in keywords if word in haystack)
+        if score > 0:
+            scored.append({**doc, "score": score})
+
+    # 6) 分数降序（稳定排序，同分保留输入顺序）
+    scored.sort(key=lambda item: item["score"], reverse=True)
+
+    # 7) 最多返回 top_k 项
+    return scored[:top_k]
 
 
 def main() -> int:
